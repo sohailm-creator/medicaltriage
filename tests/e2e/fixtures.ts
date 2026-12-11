@@ -33,6 +33,30 @@ export const personas = {
     role: "triage_service_manager",
     redirectTo: "admin",
     landingView: "serviceManagerBoard"
+  },
+  // No dedicated "integration admin" or "call intake" accounts/roles exist
+  // in securityAdmin.ts's seeded roles (only platform_super_administrator,
+  // triage_service_manager, remote_triage_nurse). These reuse the existing
+  // platformAdmin/manager accounts under role-descriptive persona keys,
+  // since the permissions API-007/API-008 actually exercise -
+  // integration.callcenter.manage-or-equivalent read access, and
+  // triage.queue.manage without triage.workspace.view - already belong to
+  // those two accounts' real roles.
+  integrationAdmin: {
+    simulationUserId: "platform-administrator",
+    username: "rishma@irisstar.tech",
+    password: "PlatformAdmin@2026",
+    role: "platform_super_administrator",
+    redirectTo: "admin",
+    landingView: "admin"
+  },
+  intake: {
+    simulationUserId: "triage-service-manager",
+    username: "khalid@irisstar.tech",
+    password: "Khalid@2026",
+    role: "triage_service_manager",
+    redirectTo: "admin",
+    landingView: "serviceManagerBoard"
   }
 } as const;
 

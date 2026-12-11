@@ -61,15 +61,26 @@ function handleQueueError(error: unknown, next: (error: unknown) => void, res: {
 // queue at volume (managers/admins running dashboards, bulk operations)
 // get a higher request budget than the flat default, rather than one
 // one-size-fits-all limit for every caller.
+//
+// scripts/startE2eServer.ts sets APP_DATA_PROFILE=synthetic-e2e. The full
+// Playwright suite runs every browser project in one process against this
+// same server, and the heaviest journey tests (repeated
+// /queue/simulate retries plus a full claim-to-completion flow) can cross
+// the production-tuned budget purely from that cumulative volume, not from
+// any real abuse - so that profile gets a much larger budget. Production/
+// demo/SOC2 profiles are unaffected.
+const isSyntheticE2eProfile = process.env.APP_DATA_PROFILE === "synthetic-e2e";
 const queueTierRateLimit = rateLimit({
   name: "queue-api",
   windowMs: 60_000,
-  maxRequests: 120,
+  maxRequests: isSyntheticE2eProfile ? 2_000 : 120,
   tierResolver: (req) => (req as AuthorizedRequest).securitySession?.activeRole,
-  tierMaxRequests: {
-    triage_service_manager: 300,
-    platform_super_administrator: 300
-  }
+  tierMaxRequests: isSyntheticE2eProfile
+    ? undefined
+    : {
+        triage_service_manager: 300,
+        platform_super_administrator: 300
+      }
 });
 
 export function createQueueRouter(): Router {

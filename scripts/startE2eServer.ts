@@ -11,7 +11,11 @@ function readPort(): number {
 
 process.env.MOCK_MODE ??= "true";
 process.env.APP_ENVIRONMENT ??= "simulation";
-process.env.APP_DATA_PROFILE ??= "synthetic-e2e";
+// Plain assignment, not ??=: the committed .env sets APP_DATA_PROFILE=synthetic
+// for local dev and is loaded (by Node's cwd .env auto-load) before this file
+// runs, so ??= here would silently no-op. This e2e-only server always needs
+// its own distinct profile value so queueRouter's rate limiter can detect it.
+process.env.APP_DATA_PROFILE = "synthetic-e2e";
 process.env.CALL_CENTER_GATEWAY_ENABLED ??= "true";
 process.env.CALL_CENTER_PROVIDER ??= "dry-run";
 // Cap this server's Prisma connection-pool size. DATABASE_URL here is a
