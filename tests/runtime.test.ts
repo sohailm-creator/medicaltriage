@@ -161,6 +161,15 @@ describe("runtime credential guardrails", () => {
       MOCK_MODE: "true"
     };
     delete process.env.APP_ENVIRONMENT;
+    // See the comment on the "demo runtime label" test below: these can be
+    // permanently baked into process.env by loadLocalEnv() from a local
+    // .env before this test ever runs, and happen to match this test's
+    // expected defaults by coincidence - clear them so this actually
+    // verifies the default-derivation logic.
+    delete process.env.APP_ENVIRONMENT_LABEL;
+    delete process.env.APP_ENVIRONMENT_DESCRIPTION;
+    delete process.env.APP_ENVIRONMENT_BANNER_VISIBLE;
+    delete process.env.APP_DATA_PROFILE;
 
     expect(publicRuntimeEnvironment()).toMatchObject({
       environment: "simulation",
@@ -196,6 +205,17 @@ describe("runtime credential guardrails", () => {
       APP_ENVIRONMENT: "demo",
       APP_DATA_PROFILE: "curated-demo"
     };
+    // loadLocalEnv() (src/config/env.ts) only ever sets a var if it's
+    // currently undefined, and runs once at runtime.ts's import time - under
+    // `jest --runInBand`, every test file shares the same real process.env,
+    // so whichever file first imports runtime.ts permanently bakes in
+    // APP_ENVIRONMENT_LABEL/DESCRIPTION/BANNER_VISIBLE from a local .env
+    // (e.g. "SIMULATION") for the rest of the run. originalEnv above was
+    // captured after that could already have happened, so clear these
+    // explicitly rather than relying on them being absent.
+    delete process.env.APP_ENVIRONMENT_LABEL;
+    delete process.env.APP_ENVIRONMENT_DESCRIPTION;
+    delete process.env.APP_ENVIRONMENT_BANNER_VISIBLE;
 
     expect(publicRuntimeEnvironment()).toMatchObject({
       environment: "demo",
