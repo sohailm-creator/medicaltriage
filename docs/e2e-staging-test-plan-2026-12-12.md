@@ -3,7 +3,7 @@
 Target: `https://ist-triage-soc2-gv6v4zyvuq-ww.a.run.app` (SOC2-STAGING, synthetic data only, no PHI)
 Current deployed revision: `ist-triage-soc2-00098-nog` (commit `8abfec6` — zod v3→v4 migration + dependency-audit license-allowlist fix)
 Status: drafted, not yet executed live (blocked on working MFA access during this engineering session). Tester (Rishma) should use her own real login + MFA.
-Companion spreadsheet: `IST_Health_E2E_Staging_Test_Plan.xlsx` (same 52 scenarios, with Pass/Fail tracking columns) — hand that one to the tester.
+Companion spreadsheet: `IST_Health_E2E_Staging_Test_Plan.xlsx` (same 64 scenarios, with Pass/Fail tracking columns) — hand that one to the tester.
 
 ## A. Auth & session
 
@@ -108,6 +108,49 @@ Companion spreadsheet: `IST_Health_E2E_Staging_Test_Plan.xlsx` (same 52 scenario
 48. A request with a `metadata`/record-typed field (e.g. a call center gateway payload, if reachable from the UI) round-trips correctly — exercises the `z.record(z.string(), ...)` signature fix in `src/types/callCenter.ts`, `src/types/clinicalContent.ts`, and `src/types/queue.ts`.
 49. Aviation context defaults correctly (e.g. crew role defaults to `other`) when a non-crew staff member's triage submission omits all aviation-context fields.
 50. General smoke: no unexpected console errors; environment banner correctly shows `SOC2-STAGING`.
+
+## S. Insurance eligibility
+
+51. Eligible insurance status displays with a correct note (coverage verified from the mock IST eligibility cache); the clinical disposition path is unaffected.
+52. Ineligible / no-cache-entry insurance status never downgrades the clinical disposition — eligibility is informational only (`src/services/insurance.ts`).
+
+## T. Dependent & age resolution
+
+53. Triage for a staff member's dependent uses the dependent's own age/sex/date-of-birth, not the staff member's own profile (`src/services/hrms.ts`).
+54. A pediatric dependent's calculated age correctly drives routing to `SIDRA_MEDICINE_PEDIATRIC_ED` (ties to scenario 42), confirming age resolution and facility routing are correctly linked.
+
+## U. Global search (`src/services/globalSearch.ts`)
+
+55. Global search returns relevant queue case results, ranked by match score, for a known term.
+56. An empty or no-match query is handled gracefully — a clear "no results" state, no crash.
+
+## V. AI/RAG shadow safety floor (`src/services/ragShadow.ts`)
+
+57. Any visible AI/RAG shadow suggestion is clearly marked as suggestion-only and never causes the enforced disposition to fall below the deterministic rules-first safety floor — the explicit "No downgrade below deterministic safety floor" rule in the code.
+
+## W. Bilingual clinical documentation (`src/services/triageNoteCompiler.ts`, `sbarCompiler.ts`)
+
+58. A completed triage generates a bilingual (English/Arabic) SOAP-SBAR note reflecting symptoms, vitals, and disposition in both languages.
+59. The SBAR note's "copy to clipboard" action produces a correctly structured SBAR payload (not raw JSON/malformed text) suitable for pasting into an external EMR/HCM system.
+
+## X. Scheduled jobs admin (`src/services/scheduledJobsAdmin.ts`)
+
+60. Admin can manually trigger a scheduled job ("run now") and see a clear success/failure result, not an indefinite pending state.
+61. The job's run history/log reflects the manual run accurately after a refresh.
+
+## Y. Reason-for-call voice capture (`src/services/reasonForCallVoiceCapture.ts`)
+
+62. Reason-for-call audio capture at intake produces a transcription correctly linked to the resulting queue item.
+
+## Z. Synthetic call simulation — ops/testing tool (`src/services/queueCallGenerator.ts`, `/queue/simulate`)
+
+63. The `/queue/simulate` endpoint generates a complete, well-formed queue item (valid staff candidate, chief complaint, metadata) with no errors.
+64. A supplied `simulatedTranscriptText` value flows correctly into the generated queue item's reason-for-call field.
+
+## Explicitly out of scope for this UI test plan
+
+- **Retention / legal-hold / privacy-erasure execution** (`src/services/retentionGovernance.ts`) — no admin UI route found; this runs via CLI/scheduled job only, and the weekly job is intentionally kept in dry-run mode pending Privacy/Legal approval (see the production-readiness remediation register). Not testable by clicking through the app.
+- **Privacy incident notification workflow** (`src/services/privacyIncidentWorkflow.ts`) — no admin UI route found; same reasoning.
 
 ## Known accounts
 
