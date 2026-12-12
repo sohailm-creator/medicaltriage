@@ -182,7 +182,7 @@ resource "google_cloud_run_v2_service" "soc2" {
     }
 
     containers {
-      image = "me-central1-docker.pkg.dev/triage-502706/ist-triage-repo/ist-triage-soc2:20260806-mfa-ui"
+      image = "me-central1-docker.pkg.dev/triage-502706/ist-triage-repo/ist-triage-release@sha256:03d84becba885cd61307481535f1ac0f4eb63bb6be32a1b3da00d1a7fa70305f"
 
       env {
         name  = "NODE_ENV"
@@ -337,7 +337,7 @@ resource "google_cloud_run_v2_job" "purge_expired_queue_data" {
       timeout         = "600s"
 
       containers {
-        image   = "me-central1-docker.pkg.dev/triage-502706/ist-triage-repo/ist-triage-soc2:legal-hold-20260804"
+        image   = "me-central1-docker.pkg.dev/triage-502706/ist-triage-repo/ist-triage-release@sha256:0dfd950a6e360699107dc5250b3b02bfdb68567c1fbaeab2a16e7094177b5856"
         command = ["node"]
         args    = ["dist/scripts/purgeExpiredQueueData.js"]
 
@@ -427,7 +427,7 @@ resource "google_cloud_run_v2_job" "fulfill_privacy_requests" {
       timeout         = "300s"
 
       containers {
-        image   = "me-central1-docker.pkg.dev/triage-502706/ist-triage-repo/ist-triage-soc2:dsar-fulfillment-20260804"
+        image   = "me-central1-docker.pkg.dev/triage-502706/ist-triage-repo/ist-triage-release@sha256:0dfd950a6e360699107dc5250b3b02bfdb68567c1fbaeab2a16e7094177b5856"
         command = ["node"]
         args    = ["dist/scripts/fulfillPrivacyRequests.js"]
 
