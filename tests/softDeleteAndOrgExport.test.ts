@@ -37,7 +37,7 @@ describe("Queue-item soft delete and org-scoped export", () => {
     const created = await manager
       .post("/api/v1/queue")
       .send({
-        istStaffId: "IST-10002",
+        istStaffId: "IST-10001",
         patientType: "Staff",
         channel: "Phone",
         stationCode: "DOH",
@@ -67,7 +67,7 @@ describe("Queue-item soft delete and org-scoped export", () => {
     const created = await manager
       .post("/api/v1/queue")
       .send({
-        istStaffId: "IST-10003",
+        istStaffId: "IST-90001",
         patientType: "Staff",
         channel: "Phone",
         stationCode: "DOH",

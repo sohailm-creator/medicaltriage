@@ -39,7 +39,7 @@ describe("Global search (protocols + queue cases)", () => {
     const created = await manager
       .post("/api/v1/queue")
       .send({
-        istStaffId: "IST-10002",
+        istStaffId: "IST-10001",
         patientType: "Staff",
         channel: "Phone",
         stationCode: "DOH",
@@ -60,7 +60,7 @@ describe("Global search (protocols + queue cases)", () => {
     const created = await manager
       .post("/api/v1/queue")
       .send({
-        istStaffId: "IST-10003",
+        istStaffId: "IST-90001",
         patientType: "Staff",
         channel: "Phone",
         stationCode: "DOH",
@@ -70,7 +70,7 @@ describe("Global search (protocols + queue cases)", () => {
     const caseId = created.body.item.id as string;
 
     const nurse = await agentFor("layla@irisstar.tech", "remote_triage_nurse");
-    const response = await nurse.get("/api/v1/search").query({ q: "IST-10003", limit: 5 }).expect(200);
+    const response = await nurse.get("/api/v1/search").query({ q: "IST-90001", limit: 5 }).expect(200);
 
     expect(response.body.queue.some((item: { id: string }) => item.id === caseId)).toBe(true);
   });
