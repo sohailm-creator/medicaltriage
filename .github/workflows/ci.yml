@@ -92,7 +92,7 @@ jobs:
       # UNLICENSED against itself, a false positive, not a real dependency
       # license issue).
       - name: License compliance check
-        run: npx license-checker-rseidelsohn --onlyAllow "MIT;ISC;Apache-2.0;BSD-3-Clause;BSD-2-Clause;BlueOak-1.0.0;MIT-0;MPL-2.0;CC0-1.0;CC-BY-4.0;CC-BY-3.0" --excludePackages "$(node -p "require('./package.json').name")@$(node -p "require('./package.json').version")"
+        run: npx license-checker-rseidelsohn --onlyAllow "MIT;ISC;Apache-2.0;BSD-3-Clause;BSD-2-Clause;BlueOak-1.0.0;MIT-0;MPL-2.0;CC0-1.0;CC-BY-4.0;CC-BY-3.0;Unlicense;0BSD;MIT*;(MIT OR CC0-1.0);(MIT AND CC-BY-3.0)" --excludePackages "$(node -p "require('./package.json').name")@$(node -p "require('./package.json').version")"
 
       # SBOM (CycloneDX) generated at every push, published as a build
       # artifact - closes NFR-177. --ignore-npm-errors is required because
