@@ -112,7 +112,7 @@ export const ClinicalContentDispositionMapSchema = z.object({
   routeRationaleEn: z.string().min(1).max(2000),
   sourceOfCareEn: z.string().min(1).max(240).optional(),
   telemedicineHeadingEn: z.string().min(1).max(240).optional(),
-  aviationContext: z.record(z.unknown()).optional(),
+  aviationContext: z.record(z.string(), z.unknown()).optional(),
   dispositionLevel: DispositionLevelSchema.optional()
 });
 export type ClinicalContentDispositionMap = z.infer<typeof ClinicalContentDispositionMapSchema>;
@@ -179,7 +179,7 @@ export const ClinicalContentQuestionSchema = z.object({
   redFlag: z.boolean().default(false),
   keywords: z.array(z.string().min(1).max(120)).default([]),
   careAdviceIds: z.array(z.string().min(1).max(120)).default([]),
-  branching: z.record(z.unknown()).optional(),
+  branching: z.record(z.string(), z.unknown()).optional(),
   telemedicineEligible: z.boolean().optional(),
   telemedicineNotesEn: z.string().max(1200).optional(),
   dispositionLevel: DispositionLevelSchema.optional(),

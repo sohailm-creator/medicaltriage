@@ -77,7 +77,7 @@ export const TriageEvaluationRequestSchema = z.object({
     sicknessLeaveRequested: z.boolean().optional(),
     recentVaccinationHours: z.number().int().min(0).optional(),
     occupationalOrCommissionVisit: z.boolean().optional()
-  }).default({})
+  }).prefault({})
 });
 export type TriageEvaluationRequest = z.infer<typeof TriageEvaluationRequestSchema>;
 

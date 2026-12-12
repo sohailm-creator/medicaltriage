@@ -109,9 +109,9 @@ export const QueueContextUpdateSchema = z.object({
   // These maps are PATCH fragments, not replacement documents. The backend
   // merges their keys into the stored clinical record so a later approval or
   // single-question save cannot erase earlier protocol lineage or answers.
-  clinicalApproval: z.record(z.unknown()).optional(),
-  initialAssessmentResponses: z.record(z.string().max(400)).optional(),
-  taqResponses: z.record(z.boolean()).optional(),
+  clinicalApproval: z.record(z.string(), z.unknown()).optional(),
+  initialAssessmentResponses: z.record(z.string(), z.string().max(400)).optional(),
+  taqResponses: z.record(z.string(), z.boolean()).optional(),
   sbarNoteText: z.string().min(1).max(8000).optional(),
   fitToFlyStatus: FitToFlyStatusSchema.optional(),
   vitalsUnobtainable: z.boolean().optional(),

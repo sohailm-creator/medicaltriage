@@ -78,7 +78,7 @@ export const CallCenterEventSchema = z.object({
   stationCode: z.string().trim().min(2).max(12).optional(),
   reasonNarrative: z.string().trim().min(1).max(1000).optional(),
   recording: RecordingGovernanceSchema.optional(),
-  metadata: z.record(z.unknown()).default({})
+  metadata: z.record(z.string(), z.unknown()).default({})
 });
 export type CallCenterEvent = z.infer<typeof CallCenterEventSchema>;
 
