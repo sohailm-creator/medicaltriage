@@ -332,7 +332,7 @@ resource "google_cloud_run_v2_job" "purge_expired_queue_data" {
 
   template {
     template {
-      service_account = "1096520215793-compute@developer.gserviceaccount.com"
+      service_account = data.google_service_account.cloudrun_runtime.email
       max_retries     = 1
       timeout         = "600s"
 
@@ -377,7 +377,7 @@ resource "google_cloud_run_v2_job" "access_entitlement_review" {
 
   template {
     template {
-      service_account = "1096520215793-compute@developer.gserviceaccount.com"
+      service_account = data.google_service_account.cloudrun_runtime.email
       max_retries     = 1
       timeout         = "300s"
 
@@ -558,7 +558,7 @@ resource "google_cloud_run_v2_job" "dast_probe" {
 
   template {
     template {
-      service_account = "1096520215793-compute@developer.gserviceaccount.com"
+      service_account = data.google_service_account.cloudrun_runtime.email
       max_retries     = 0
       timeout         = "180s"
 
@@ -608,7 +608,7 @@ resource "google_cloud_run_v2_job" "generate_monthly_sli_report" {
 
   template {
     template {
-      service_account = "1096520215793-compute@developer.gserviceaccount.com"
+      service_account = data.google_service_account.cloudrun_runtime.email
       max_retries     = 0
       timeout         = "180s"
 
@@ -739,7 +739,7 @@ resource "google_cloud_run_v2_job" "synthetic_business_flow_check" {
 
   template {
     template {
-      service_account = "1096520215793-compute@developer.gserviceaccount.com"
+      service_account = data.google_service_account.cloudrun_runtime.email
       max_retries     = 0
       timeout         = "60s"
 
