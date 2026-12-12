@@ -753,7 +753,7 @@ resource "google_cloud_run_v2_job" "synthetic_business_flow_check" {
         # cookie-based session this check relies on when going through
         # the custom domain, even though the underlying app and session
         # logic work correctly.
-        args    = ["dist/scripts/syntheticBusinessFlowCheck.js", "https://ist-triage-soc2-gv6v4zyvuq-ww.a.run.app"]
+        args = ["dist/scripts/syntheticBusinessFlowCheck.js", "https://ist-triage-soc2-gv6v4zyvuq-ww.a.run.app"]
 
         env {
           name = "SYNTHETIC_MONITOR_PASSWORD"
