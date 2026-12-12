@@ -422,7 +422,7 @@ resource "google_cloud_run_v2_job" "fulfill_privacy_requests" {
 
   template {
     template {
-      service_account = "1096520215793-compute@developer.gserviceaccount.com"
+      service_account = data.google_service_account.cloudrun_runtime.email
       max_retries     = 1
       timeout         = "300s"
 
