@@ -8,8 +8,10 @@
   :root {
     --burgundy: #6e1423;
     --burgundy-dark: #4a0e18;
+    --burgundy-darker: #2c0a10;
     --burgundy-tint: #faf0f1;
     --gold: #c9a66b;
+    --gold-light: #e4cd9b;
     --gold-tint: #f0e6d4;
     --ink: #1f1a1c;
     --ink2: #5a4f52;
@@ -35,6 +37,11 @@
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
 
   /* Header */
+  .brand-bar {
+    height: 4px;
+    background: linear-gradient(90deg, var(--burgundy-darker), var(--burgundy) 45%, var(--gold) 100%);
+  }
+
   header.masthead {
     border-bottom: 1px solid var(--line);
     padding: 20px 0;
@@ -95,22 +102,23 @@
 
   /* Hero */
   .hero {
-    padding: 64px 0 56px;
+    padding: 76px 0 64px;
     background:
-      radial-gradient(1200px 400px at 85% -10%, var(--burgundy-tint), transparent),
-      var(--bg);
+      radial-gradient(900px 500px at 88% -20%, rgba(201,166,107,0.16), transparent),
+      linear-gradient(165deg, var(--burgundy-darker) 0%, var(--burgundy-dark) 46%, var(--burgundy) 100%);
+    color: #ffffff;
   }
 
   .hero-eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--burgundy);
-    margin-bottom: 18px;
+    color: var(--gold-light);
+    margin-bottom: 22px;
   }
 
   .hero-eyebrow::before {
@@ -122,53 +130,56 @@
 
   .hero h1 {
     margin: 0;
-    font-size: clamp(32px, 4.2vw, 50px);
-    line-height: 1.08;
+    font-family: var(--font-accent);
+    font-size: clamp(32px, 4.2vw, 52px);
+    line-height: 1.1;
     font-weight: 700;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
     max-width: 780px;
+    color: #ffffff;
   }
 
   .hero p.lede {
-    margin: 20px 0 0;
-    max-width: 680px;
+    margin: 22px 0 0;
+    max-width: 660px;
     font-size: 18px;
-    line-height: 1.55;
-    color: var(--ink2);
+    line-height: 1.6;
+    color: rgba(255,255,255,0.78);
   }
 
   .hero-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.14);
     border-radius: 12px;
     overflow: hidden;
-    margin-top: 40px;
+    margin-top: 44px;
   }
 
   .hero-stat {
-    background: var(--bg);
+    background: rgba(255,255,255,0.05);
     padding: 20px;
   }
 
   .hero-stat strong {
     display: block;
-    font-size: 26px;
+    font-family: var(--font-accent);
+    font-size: 27px;
     font-weight: 700;
-    color: var(--burgundy);
+    color: var(--gold-light);
     line-height: 1;
   }
 
   .hero-stat span {
     display: block;
-    margin-top: 8px;
-    font-size: 12px;
+    margin-top: 9px;
+    font-size: 11.5px;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: var(--ink3);
+    color: rgba(255,255,255,0.66);
   }
 
   /* Section shell */
@@ -190,9 +201,10 @@
 
   h2 {
     margin: 0 0 12px;
+    font-family: var(--font-accent);
     font-size: clamp(24px, 2.8vw, 32px);
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
     color: var(--ink);
   }
 
@@ -466,6 +478,7 @@
 </head>
 <body>
 
+<div class="brand-bar"></div>
 <header class="masthead">
   <div class="wrap masthead-row">
     <div class="brand">
@@ -486,13 +499,13 @@
 
 <section class="hero">
   <div class="wrap">
-    <div class="hero-eyebrow">Clinical Decision Support &middot; Aviation Medical Services</div>
-    <h1>Rules-first telephone and digital triage, built for Qatar Airways&rsquo; workforce and dependents.</h1>
+    <div class="hero-eyebrow">Clinical Decision Support &middot; Occupational Health Platform</div>
+    <h1>Rules-first telephone and digital triage, built for a workforce where every call matters.</h1>
     <p class="lede">
       IST Health Tele-Triage routes every call through deterministic clinical protocols and NEWS2
-      scoring first; AI assists as a second opinion, never a decision-maker. Built for a workforce
-      where a symptom in a flight-deck or cabin crew member carries operational consequences no
-      ordinary triage system is designed to catch.
+      scoring first; AI assists as a second opinion, never a decision-maker. Built for a
+      duty-critical standard of care, where a reported symptom can carry operational consequences
+      no ordinary triage system is designed to catch.
     </p>
     <div class="hero-stats">
       <div class="hero-stat"><strong>24/7</strong><span>Live Tele-Triage Queue</span></div>
@@ -506,13 +519,12 @@
 <section>
   <div class="wrap">
     <span class="section-label">What it is</span>
-    <h2>A clinical safety net purpose-built for an airline workforce</h2>
+    <h2>A clinical safety net purpose-built for a duty-critical workforce</h2>
     <p class="section-intro">
-      Staff, cabin crew, flight deck, and their dependents reach a nurse-staffed tele-triage queue
-      by phone, WhatsApp, or voice note. The platform combines a deterministic clinical rules engine,
-      NEWS2 early-warning scoring, and aviation-specific logic &mdash; fit-to-fly status, duty
-      restriction, outstation escalation &mdash; so every disposition is clinically defensible and
-      operationally aware.
+      Staff and their dependents reach a nurse-staffed tele-triage queue by phone, WhatsApp, or
+      voice note. The platform combines a deterministic clinical rules engine, NEWS2 early-warning
+      scoring, and duty-aware logic &mdash; fitness-for-duty status, duty restriction, outstation
+      escalation &mdash; so every disposition is clinically defensible and operationally aware.
     </p>
     <div class="pillars">
       <div class="pillar">
@@ -527,9 +539,9 @@
         <div class="pillar-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
-        <h3>Aviation-aware</h3>
-        <p>Flight-deck and cabin-crew reports of operational symptoms automatically trigger
-        fit-to-fly review, duty restriction, or outstation teleconsult escalation.</p>
+        <h3>Duty-aware</h3>
+        <p>Reports of operational symptoms in duty-critical roles automatically trigger a
+        fitness-for-duty review, duty restriction, or outstation teleconsult escalation.</p>
       </div>
       <div class="pillar">
         <div class="pillar-icon">
@@ -638,7 +650,7 @@
       <div class="workflow-step">
         <span class="wf-num">03</span>
         <h4>Structured Triage</h4>
-        <p>Protocol-driven questions build a NEWS2 score while aviation rules check for fit-to-fly impact.</p>
+        <p>Protocol-driven questions build a NEWS2 score while duty-aware rules check for fitness-for-duty impact.</p>
       </div>
       <div class="workflow-step">
         <span class="wf-num">04</span>
@@ -744,7 +756,7 @@
 <footer>
   <div class="wrap footer-row">
     <div class="footer-brand">IST Health <span>&middot;</span> Tele-Triage Platform</div>
-    <p>Prepared for Qatar Airways &mdash; IST Qatar Group Health &amp; Medical Services</p>
+    <p>Clinical Decision Support &amp; Occupational Health Platform</p>
   </div>
 </footer>
 
