@@ -4,14 +4,14 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        "ist-blue": "#213A61",
+        "ist-blue": "#6E1423",
         "ist-gold": "#C5A064",
         "ist-cream": "#F8FAFC",
         "ist-text": "#071022",
         "ist-dark": "#020716",
         "ist-dark-surface": "#081022",
         clinical: {
-          emerald: "#213A61",
+          emerald: "#6E1423",
           mint: "#C5A064",
           ink: "#071022",
           panel: "#F8FAFC"
