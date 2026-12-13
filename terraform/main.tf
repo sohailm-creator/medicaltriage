@@ -120,6 +120,13 @@ resource "google_secret_manager_secret" "soc2_database_url" {
   topics {
     name = google_pubsub_topic.secret_rotation_notifications.id
   }
+
+  # GCP advances next_rotation_time each time an out-of-band manual rotation
+  # happens, permanently diverging from this static config value. See
+  # docs/operations/infrastructure-drift-detection-runbook.md.
+  lifecycle {
+    ignore_changes = [rotation[0].next_rotation_time]
+  }
 }
 
 # Discovered during this remediation pass: ist-triage-soc2 previously had NO
@@ -142,6 +149,13 @@ resource "google_secret_manager_secret" "soc2_auth_jwt_secret" {
   topics {
     name = google_pubsub_topic.secret_rotation_notifications.id
   }
+
+  # GCP advances next_rotation_time each time an out-of-band manual rotation
+  # happens, permanently diverging from this static config value. See
+  # docs/operations/infrastructure-drift-detection-runbook.md.
+  lifecycle {
+    ignore_changes = [rotation[0].next_rotation_time]
+  }
 }
 
 resource "google_secret_manager_secret" "soc2_audit_hmac_secret" {
@@ -157,6 +171,13 @@ resource "google_secret_manager_secret" "soc2_audit_hmac_secret" {
   }
   topics {
     name = google_pubsub_topic.secret_rotation_notifications.id
+  }
+
+  # GCP advances next_rotation_time each time an out-of-band manual rotation
+  # happens, permanently diverging from this static config value. See
+  # docs/operations/infrastructure-drift-detection-runbook.md.
+  lifecycle {
+    ignore_changes = [rotation[0].next_rotation_time]
   }
 }
 
@@ -310,12 +331,18 @@ resource "google_cloud_run_v2_service" "soc2" {
   # client/client_version/the template's revision name are set by whichever
   # tool last deployed (gcloud CLI vs Terraform) - not meaningful config
   # drift, so they're excluded from plan/apply diffing rather than fought
-  # over between deploy paths.
+  # over between deploy paths. labels/env additions below are the CI/CD
+  # release pipeline stamping build metadata (cloud-build-id, control,
+  # git-sha, release, APP_GIT_SHA, APP_BUILD_ID, and other runtime config
+  # vars) directly at deploy time - not declared here, so also excluded.
+  # See docs/operations/infrastructure-drift-detection-runbook.md.
   lifecycle {
     ignore_changes = [
       client,
       client_version,
       template[0].revision,
+      template[0].labels,
+      template[0].containers[0].env,
     ]
   }
 }
@@ -366,8 +393,16 @@ resource "google_cloud_run_v2_job" "purge_expired_queue_data" {
     }
   }
 
+  # labels/env are CI/CD release-pipeline build metadata stamped directly at
+  # deploy time, not declared here. See
+  # docs/operations/infrastructure-drift-detection-runbook.md.
   lifecycle {
-    ignore_changes = [client, client_version]
+    ignore_changes = [
+      client,
+      client_version,
+      template[0].labels,
+      template[0].template[0].containers[0].env,
+    ]
   }
 }
 
@@ -456,8 +491,16 @@ resource "google_cloud_run_v2_job" "fulfill_privacy_requests" {
     }
   }
 
+  # labels/env are CI/CD release-pipeline build metadata stamped directly at
+  # deploy time, not declared here. See
+  # docs/operations/infrastructure-drift-detection-runbook.md.
   lifecycle {
-    ignore_changes = [client, client_version]
+    ignore_changes = [
+      client,
+      client_version,
+      template[0].labels,
+      template[0].template[0].containers[0].env,
+    ]
   }
 }
 
@@ -806,6 +849,14 @@ resource "google_cloud_scheduler_job" "synthetic_business_flow_check_trigger" {
     oauth_token {
       service_account_email = "1096520215793-compute@developer.gserviceaccount.com"
     }
+  }
+
+  # The GCP API omits retry_config entirely when retry_count is the 0
+  # default, so a `plan` always proposes re-adding this block even though
+  # nothing changed. Provider-side noise, not real drift. See
+  # docs/operations/infrastructure-drift-detection-runbook.md.
+  lifecycle {
+    ignore_changes = [retry_config]
   }
 }
 
