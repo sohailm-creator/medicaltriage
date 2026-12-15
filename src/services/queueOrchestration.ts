@@ -197,13 +197,18 @@ function isVitals(value: unknown): value is QueueVitals {
   if (!isRecord(value)) {
     return false;
   }
-  const { heartRate, respiratoryRate, spo2, temperature, consciousLevel } = value;
+  const { heartRate, respiratoryRate, spo2, temperature, consciousLevel, bpSystolic, bpDiastolic, weightKg, heightCm } =
+    value;
   return (
     (heartRate === undefined || typeof heartRate === "number") &&
     (respiratoryRate === undefined || typeof respiratoryRate === "number") &&
     (spo2 === undefined || typeof spo2 === "number") &&
     (temperature === undefined || typeof temperature === "number") &&
-    (consciousLevel === undefined || typeof consciousLevel === "string")
+    (consciousLevel === undefined || typeof consciousLevel === "string") &&
+    (bpSystolic === undefined || typeof bpSystolic === "number") &&
+    (bpDiastolic === undefined || typeof bpDiastolic === "number") &&
+    (weightKg === undefined || typeof weightKg === "number") &&
+    (heightCm === undefined || typeof heightCm === "number")
   );
 }
 

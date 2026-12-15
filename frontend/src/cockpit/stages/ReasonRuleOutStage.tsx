@@ -3,40 +3,35 @@ import { useQueue, type QueueItem, type QueueVitals } from "../../QueueContext";
 import { InitialAssessmentQuestions } from "../InitialAssessmentQuestions";
 import { ProtocolMatchPanel } from "../ProtocolMatchPanel";
 
-const numericVitalKeys: Array<keyof Omit<QueueVitals, "consciousLevel">> = ["heartRate", "respiratoryRate", "spo2"];
+type NumericVitalKey = keyof Omit<QueueVitals, "consciousLevel">;
 
-const vitalLabels: Record<string, string> = {
-  heartRate: "Heart Rate (bpm)",
-  respiratoryRate: "Respiratory Rate (/min)",
-  spo2: "SpO2 (%)"
+type VitalFieldConfig = {
+  key: NumericVitalKey;
+  label: string;
+  unit: string;
+  min: number;
+  max: number;
+  step: number;
+  defaultValue: number;
 };
 
-const vitalPlaceholders: Record<string, string> = {
-  heartRate: "60-100",
-  respiratoryRate: "12-20",
-  spo2: "95-100"
-};
+// Mirrors the backend's QueueVitalsSchema clinical bounds exactly (src/types/queue.ts).
+const vitalFieldConfigs: VitalFieldConfig[] = [
+  { key: "bpSystolic", label: "BP Systolic", unit: "mmHg", min: 40, max: 260, step: 1, defaultValue: 120 },
+  { key: "bpDiastolic", label: "BP Diastolic", unit: "mmHg", min: 20, max: 150, step: 1, defaultValue: 80 },
+  { key: "heartRate", label: "Heart Rate", unit: "bpm", min: 20, max: 250, step: 1, defaultValue: 75 },
+  { key: "respiratoryRate", label: "Respiratory Rate", unit: "/min", min: 4, max: 60, step: 1, defaultValue: 16 },
+  { key: "temperature", label: "Temperature", unit: "°C", min: 25, max: 44, step: 0.1, defaultValue: 37 },
+  { key: "spo2", label: "SpO2", unit: "%", min: 50, max: 100, step: 1, defaultValue: 98 },
+  { key: "weightKg", label: "Weight", unit: "kg", min: 0.5, max: 300, step: 0.1, defaultValue: 70 },
+  { key: "heightCm", label: "Height", unit: "cm", min: 30, max: 250, step: 1, defaultValue: 170 }
+];
 
-// Mirrors the backend's QueueVitalsSchema clinical bounds exactly (src/types/queue.ts) -
-// a value outside these is always rejected server-side, so checking here first means a
-// nurse tabbing away mid-digit (e.g. "6" on the way to typing "60") never triggers a
-// failed save; the draft just stays locally with a clear reason why it hasn't been sent.
-const vitalBounds: Record<string, [number, number]> = {
-  heartRate: [20, 260],
-  respiratoryRate: [4, 80],
-  spo2: [50, 100]
-};
-
-// Real smart-default/autocomplete suggestions (UX/NFR-014) - the most
-// common real-world values within each vital's normal range, offered via
-// a native <datalist> so a nurse can pick a typical value with one click
-// instead of typing every time, while still being free to enter any other
-// number.
-const vitalSuggestions: Record<string, number[]> = {
-  heartRate: [60, 72, 80, 90, 100],
-  respiratoryRate: [12, 14, 16, 18, 20],
-  spo2: [95, 97, 98, 99, 100]
-};
+function clampToStep(value: number, config: VitalFieldConfig): number {
+  const clamped = Math.min(config.max, Math.max(config.min, value));
+  const precision = config.step < 1 ? 1 : 0;
+  return Number(clamped.toFixed(precision));
+}
 
 // Real callers do not all sound the same - a stand-in variety of English
 // accents used for the demo speech playback below (see playReasonAudio),
@@ -106,61 +101,42 @@ export function ReasonRuleOutStage({
   // at a glance that her edit hasn't been saved yet.
   const hasUnsavedReasonEdit = reasonNarrative !== (item.reasonNarrative ?? "");
 
-  const temperature = item.vitals?.temperature ?? 37;
-
-  // Numeric vitals fields used to be fully server-controlled (value bound
-  // directly to item.vitals) and saved on every keystroke - since the
-  // backend's QueueVitalsSchema enforces real clinical bounds (e.g.
-  // heartRate 20-260), the very first digit of "60" (a lone "6") failed
-  // validation and the input snapped back to its old (unset) value,
-  // making it look like vitals entry was blocked entirely (confirmed live:
-  // a nurse could not type a heart rate at all). Buffering the typed text
-  // locally and only persisting a parsed number once the field is blurred
-  // means every keystroke is always visible, and only a value the nurse
-  // has actually finished entering is ever sent to the server.
-  const [vitalDrafts, setVitalDrafts] = useState<Record<string, string>>(() => {
-    const initial: Record<string, string> = {};
-    for (const key of numericVitalKeys) {
-      const value = item.vitals?.[key];
-      initial[key] = value === undefined ? "" : String(value);
+  const [vitalValues, setVitalValues] = useState<Record<NumericVitalKey, number>>(() => {
+    const initial = {} as Record<NumericVitalKey, number>;
+    for (const config of vitalFieldConfigs) {
+      initial[config.key] = item.vitals?.[config.key] ?? config.defaultValue;
     }
     return initial;
   });
+  const [vitalsSaved, setVitalsSaved] = useState(false);
 
   useEffect(() => {
-    const next: Record<string, string> = {};
-    for (const key of numericVitalKeys) {
-      const value = item.vitals?.[key];
-      next[key] = value === undefined ? "" : String(value);
+    const next = {} as Record<NumericVitalKey, number>;
+    for (const config of vitalFieldConfigs) {
+      next[config.key] = item.vitals?.[config.key] ?? config.defaultValue;
     }
-    setVitalDrafts(next);
+    setVitalValues(next);
+    setVitalsSaved(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.id]);
 
-  const [vitalDraftErrors, setVitalDraftErrors] = useState<Record<string, string>>({});
+  function setVitalValue(key: NumericVitalKey, rawValue: number) {
+    const config = vitalFieldConfigs.find((candidate) => candidate.key === key)!;
+    setVitalValues((current) => ({ ...current, [key]: clampToStep(rawValue, config) }));
+    setVitalsSaved(false);
+  }
 
-  function saveVitalDraftOnBlur(key: string) {
-    const raw = vitalDrafts[key]?.trim() ?? "";
-    if (raw === "") {
-      setVitalDraftErrors((current) => {
-        const next = { ...current };
-        delete next[key];
-        return next;
-      });
-      return;
+  async function saveAllVitals() {
+    setSaving(true);
+    setSaveError("");
+    try {
+      await updateItemContext(item.id, { vitals: { ...item.vitals, ...vitalValues } });
+      setVitalsSaved(true);
+    } catch (caught) {
+      setSaveError(caught instanceof Error ? caught.message : "Failed to save.");
+    } finally {
+      setSaving(false);
     }
-    const parsed = Number(raw);
-    const [min, max] = vitalBounds[key];
-    if (!Number.isFinite(parsed) || parsed < min || parsed > max) {
-      setVitalDraftErrors((current) => ({ ...current, [key]: `Enter a value between ${min} and ${max}.` }));
-      return;
-    }
-    setVitalDraftErrors((current) => {
-      const next = { ...current };
-      delete next[key];
-      return next;
-    });
-    saveVital(key, parsed);
   }
 
   // Persist the checked-by-default state the first time this stage is
@@ -179,6 +155,9 @@ export function ReasonRuleOutStage({
 
   async function saveVitalsUnobtainable(next: boolean) {
     setVitalsUnobtainable(next);
+    if (!next) {
+      setVitalsExpanded(true);
+    }
     setSaving(true);
     setSaveError("");
     try {
@@ -478,29 +457,67 @@ export function ReasonRuleOutStage({
 
       {vitalsExpanded && (
       <div className={`vitals-card${vitalsUnobtainable ? " disabled" : ""}`}>
+        <h4 className="vitals-card-title">Record Vital Signs</h4>
         <div className="vitals-grid">
-          {numericVitalKeys.map((key) => (
-            <div className="vfield" key={key}>
-              <label>{vitalLabels[key]}</label>
-              <input
-                type="number"
-                list={`vital-suggestions-${key}`}
-                placeholder={vitalPlaceholders[key]}
-                value={vitalDrafts[key] ?? ""}
-                disabled={isReadOnly || saving}
-                onChange={(event) =>
-                  setVitalDrafts((current) => ({ ...current, [key]: event.target.value }))
-                }
-                onBlur={() => saveVitalDraftOnBlur(key)}
-              />
-              <datalist id={`vital-suggestions-${key}`}>
-                {vitalSuggestions[key].map((suggestion) => (
-                  <option key={suggestion} value={suggestion} />
-                ))}
-              </datalist>
-              {vitalDraftErrors[key] && <p className="vfield-error">{vitalDraftErrors[key]}</p>}
-            </div>
-          ))}
+          {vitalFieldConfigs.map((config) => {
+            const value = vitalValues[config.key];
+            return (
+              <div className="vfield" key={config.key}>
+                <label>
+                  {config.label} <span className="vfield-unit">({config.unit})</span>
+                </label>
+                <div className="vfield-stepper">
+                  <button
+                    type="button"
+                    className="vfield-step-btn"
+                    aria-label={`Decrease ${config.label}`}
+                    disabled={isReadOnly || saving || value <= config.min}
+                    onClick={() => setVitalValue(config.key, value - config.step)}
+                  >
+                    &minus;
+                  </button>
+                  <input
+                    type="number"
+                    className="vfield-value"
+                    min={config.min}
+                    max={config.max}
+                    step={config.step}
+                    value={value}
+                    disabled={isReadOnly || saving}
+                    onChange={(event) => {
+                      const parsed = Number(event.target.value);
+                      if (Number.isFinite(parsed)) {
+                        setVitalValue(config.key, parsed);
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="vfield-step-btn"
+                    aria-label={`Increase ${config.label}`}
+                    disabled={isReadOnly || saving || value >= config.max}
+                    onClick={() => setVitalValue(config.key, value + config.step)}
+                  >
+                    +
+                  </button>
+                </div>
+                <input
+                  type="range"
+                  className="vfield-slider"
+                  min={config.min}
+                  max={config.max}
+                  step={config.step}
+                  value={value}
+                  disabled={isReadOnly || saving}
+                  onChange={(event) => setVitalValue(config.key, Number(event.target.value))}
+                />
+                <div className="vfield-range-labels">
+                  <span>{config.min}</span>
+                  <span>{config.max}</span>
+                </div>
+              </div>
+            );
+          })}
           <div className="vfield">
             <label>Consciousness (AVPU)</label>
             <select
@@ -514,22 +531,19 @@ export function ReasonRuleOutStage({
               <option value="unresponsive">Unresponsive</option>
             </select>
           </div>
-          <div className="vfield">
-            <label>Temperature</label>
-            <div className="temp-row">
-              <input
-                type="range"
-                min="34"
-                max="42"
-                step="0.1"
-                value={temperature}
-                disabled={isReadOnly || saving}
-                onChange={(event) => saveVital("temperature", Number(event.target.value))}
-              />
-              <span className="temp-value">{temperature.toFixed(1)}&deg;C</span>
-            </div>
-          </div>
         </div>
+
+        {!isReadOnly && (
+          <button type="button" className="vitals-save-btn" onClick={saveAllVitals} disabled={saving}>
+            {saving ? "Saving..." : "Save vital signs"}
+          </button>
+        )}
+        {vitalsSaved && !saving && <p className="cockpit-action-hint">Vital signs saved.</p>}
+
+        <p className="vitals-card-note">
+          Saved vitals are visible to anyone who later reviews this call's Disposition and SBAR. Nurses record vital
+          signs only.
+        </p>
 
         {saveError && (
           <p className="cockpit-action-error" role="alert">

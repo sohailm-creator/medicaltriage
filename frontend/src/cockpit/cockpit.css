@@ -1602,13 +1602,14 @@
 
 #cockpit-root .vitals-grid {
   display: grid !important;
-  grid-template-columns: repeat(6, 1fr) !important;
-  gap: 10px !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  column-gap: 24px !important;
+  row-gap: 16px !important;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 640px) {
   #cockpit-root .vitals-grid {
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+    grid-template-columns: 1fr !important;
   }
 }
 
@@ -1668,6 +1669,93 @@
   font-size: 0.88rem !important;
   min-width: 52px !important;
   text-align: right !important;
+}
+
+#cockpit-root .vitals-card-title {
+  margin: 0 0 12px !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  color: var(--ink) !important;
+}
+
+#cockpit-root .vfield-unit {
+  text-transform: none !important;
+  font-weight: 500 !important;
+  color: var(--tx3) !important;
+}
+
+#cockpit-root .vfield-stepper {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-bottom: 6px !important;
+}
+
+#cockpit-root .vfield-step-btn {
+  flex: 0 0 auto !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+}
+
+#cockpit-root .vfield-step-btn:hover:not(:disabled) {
+  border-color: var(--accent) !important;
+}
+
+#cockpit-root .vfield-step-btn:disabled {
+  opacity: 0.4 !important;
+  cursor: not-allowed !important;
+}
+
+#cockpit-root .vfield-value {
+  flex: 1 !important;
+  text-align: center !important;
+  font-weight: 700 !important;
+  font-size: 0.95rem !important;
+}
+
+#cockpit-root .vfield-slider {
+  width: 100% !important;
+  accent-color: var(--accent) !important;
+  display: block !important;
+}
+
+#cockpit-root .vfield-range-labels {
+  display: flex !important;
+  justify-content: space-between !important;
+  font-size: 0.72rem !important;
+  color: var(--tx3) !important;
+  margin-top: 2px !important;
+}
+
+#cockpit-root .vitals-save-btn {
+  margin-top: 10px !important;
+  padding: 9px 18px !important;
+  border-radius: 8px !important;
+  border: none !important;
+  background: var(--accent) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  font-size: 0.88rem !important;
+  cursor: pointer !important;
+}
+
+#cockpit-root .vitals-save-btn:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+
+#cockpit-root .vitals-card-note {
+  margin: 8px 0 0 !important;
+  font-size: 0.78rem !important;
+  color: var(--tx3) !important;
 }
 
 /* ---------- Progress bar ---------- */

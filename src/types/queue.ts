@@ -16,11 +16,15 @@ export const FitToFlyStatusSchema = z.enum(["CLEARED", "RESTRICTED", "MEDICAL_RE
 export type FitToFlyStatus = z.infer<typeof FitToFlyStatusSchema>;
 
 export const QueueVitalsSchema = z.object({
-  heartRate: z.number().int().min(20).max(260),
-  respiratoryRate: z.number().int().min(4).max(80),
+  heartRate: z.number().int().min(20).max(250),
+  respiratoryRate: z.number().int().min(4).max(60),
   spo2: z.number().min(50).max(100),
-  temperature: z.number().min(30).max(45),
-  consciousLevel: z.enum(["alert", "voice", "pain", "unresponsive"])
+  temperature: z.number().min(25).max(44),
+  consciousLevel: z.enum(["alert", "voice", "pain", "unresponsive"]),
+  bpSystolic: z.number().int().min(40).max(260).optional(),
+  bpDiastolic: z.number().int().min(20).max(150).optional(),
+  weightKg: z.number().min(0.5).max(300).optional(),
+  heightCm: z.number().min(30).max(250).optional()
 });
 export type QueueVitals = z.infer<typeof QueueVitalsSchema>;
 

@@ -11,6 +11,10 @@ export type QueueVitals = {
   spo2: number;
   temperature: number;
   consciousLevel: "alert" | "voice" | "pain" | "unresponsive";
+  bpSystolic?: number;
+  bpDiastolic?: number;
+  weightKg?: number;
+  heightCm?: number;
 };
 
 export type QueuePatientAgeSnapshot = {
