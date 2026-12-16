@@ -18,6 +18,7 @@ export function CompletionStage({ item, isReadOnly, onCallCompleted }: Completio
   const [actionError, setActionError] = useState("");
   const [completed, setCompleted] = useState(item.status === "COMPLETED");
   const [previewText, setPreviewText] = useState<string>("");
+  const [copyStatus, setCopyStatus] = useState<string>("");
 
   // For an already-closed call that never had its note captured (e.g. an
   // older record from before sbarNoteText was persisted, or one closed via
@@ -101,6 +102,31 @@ export function CompletionStage({ item, isReadOnly, onCallCompleted }: Completio
     });
   }
 
+  // Manual EMR transfer (no live system integration): a nurse copies this
+  // text and pastes it into the destination EMR by hand, so unlike
+  // persistSbar() above, this always needs a real clipboard write/download,
+  // not just a compiled-and-stored note.
+  async function copySbarToClipboard(noteText: string) {
+    try {
+      await navigator.clipboard.writeText(noteText);
+      setCopyStatus("Copied to clipboard.");
+    } catch {
+      setCopyStatus("Could not copy automatically - select the text above and copy it manually.");
+    }
+  }
+
+  function downloadSbarAsText(noteText: string) {
+    const blob = new Blob([noteText], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `sbar-${item.istStaffId || item.id}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
   async function completeCall() {
     setBusy(true);
     setActionError("");
@@ -128,6 +154,8 @@ export function CompletionStage({ item, isReadOnly, onCallCompleted }: Completio
       setBusy(false);
     }
   }
+
+  const activeNoteText = completed ? item.sbarNoteText || sbarText || previewText : sbarText || fallbackSbar;
 
   return (
     <section aria-label="SBAR / Complete">
@@ -164,6 +192,20 @@ export function CompletionStage({ item, isReadOnly, onCallCompleted }: Completio
               })()
             : sbarText || fallbackSbar}
         </div>
+
+        <div className="flow-actions" style={{ marginTop: 8 }}>
+          <button type="button" className="cockpit-modal-resolve" onClick={() => copySbarToClipboard(activeNoteText)}>
+            Copy SBAR to clipboard
+          </button>
+          <button type="button" className="cockpit-modal-resolve" onClick={() => downloadSbarAsText(activeNoteText)}>
+            Download as text
+          </button>
+        </div>
+        {copyStatus && (
+          <p className="cockpit-action-hint" role="status">
+            {copyStatus}
+          </p>
+        )}
 
         {actionError && (
           <p className="cockpit-action-error" role="alert">
